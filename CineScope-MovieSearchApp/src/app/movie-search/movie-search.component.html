@@ -1,0 +1,211 @@
+<!-- ============ Header ============ -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="/" aria-label="CineScope home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2v2h2V6H5Zm0 4v2h2v-2H5Zm0 4v2h2v-2H5Zm12-8v2h2V6h-2Zm0 4v2h2v-2h-2Zm0 4v2h2v-2h-2ZM9 6v12h6V6H9Z"/></svg>
+      </span>
+      <span>Cine<span class="brand-accent">Scope</span></span>
+    </a>
+
+    <nav class="tabs" aria-label="Sections">
+      <button type="button" class="tab" [class.active]="view === 'browse'" (click)="setView('browse')">
+        Discover
+      </button>
+      <button type="button" class="tab" [class.active]="view === 'favorites'" (click)="setView('favorites')">
+        Favorites
+        @if (favorites.items().length) {
+          <span class="count">{{ favorites.items().length }}</span>
+        }
+      </button>
+    </nav>
+  </div>
+</header>
+
+<!-- ============ Hero / Search ============ -->
+<section class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">Millions of movies · one search</p>
+    <h1>Find your next <span class="gradient-text">favorite film</span></h1>
+    <p class="subtitle">Search any title, see posters, cast and plot summaries, and keep a watchlist of the movies you love.</p>
+
+    <form class="search" role="search" (submit)="$event.preventDefault(); searchNow()">
+      <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input
+        type="search"
+        name="movie-search"
+        id="movie-search"
+        autocomplete="off"
+        [(ngModel)]="query"
+        (ngModelChange)="onQueryChange()"
+        placeholder="Search any movie or series, e.g. Inception, Parasite, Breaking Bad…"
+        aria-label="Search movies"
+      />
+      @if (query) {
+        <button type="button" class="clear" (click)="clearSearch()" aria-label="Clear search">×</button>
+      }
+      <button type="submit" class="btn-primary" [disabled]="!query.trim()">Search</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============ Content ============ -->
+<main class="content">
+  <div class="section-head">
+    <h2>{{ sectionTitle }}</h2>
+    @if (view === 'browse' && movies.length && !isLoading) {
+      <span class="muted">{{ movies.length }} {{ movies.length === 1 ? 'title' : 'titles' }}</span>
+    }
+    @if (view === 'favorites' && favorites.items().length) {
+      <span class="muted">{{ favorites.items().length }} saved</span>
+    }
+  </div>
+
+  @if (view === 'browse' && isLoading) {
+    <div class="grid" aria-busy="true" aria-label="Loading movies">
+      @for (s of skeletons; track $index) {
+        <div class="card skeleton"><div class="poster"></div><div class="meta"><span class="line"></span><span class="line short"></span></div></div>
+      }
+    </div>
+  } @else if (view === 'browse' && errorMessage) {
+    <div class="state">
+      <div class="state-icon">🎬</div>
+      <h3>{{ activeQuery ? 'No results' : 'Something went wrong' }}</h3>
+      <p>{{ errorMessage }}</p>
+      @if (activeQuery) {
+        <button type="button" class="btn-ghost" (click)="clearSearch()">Back to trending</button>
+      } @else {
+        <button type="button" class="btn-ghost" (click)="searchNow()">Try again</button>
+      }
+    </div>
+  } @else if (view === 'favorites' && !favorites.items().length) {
+    <div class="state">
+      <div class="state-icon">♡</div>
+      <h3>No favorites yet</h3>
+      <p>Tap the heart on any movie to save it here.</p>
+      <button type="button" class="btn-ghost" (click)="setView('browse')">Discover movies</button>
+    </div>
+  } @else {
+    <div class="grid">
+      @for (movie of visibleMovies; track movie.id) {
+        <article
+          class="card"
+          tabindex="0"
+          role="button"
+          [attr.aria-label]="'View details for ' + movie.title"
+          (click)="openDetails(movie)"
+          (keydown.enter)="openDetails(movie)"
+        >
+          <div class="poster">
+            @if (movie.poster) {
+              <img [src]="movie.poster" [alt]="movie.title + ' poster'" loading="lazy" referrerpolicy="no-referrer" (error)="movie.poster = null" />
+            } @else {
+              <div class="no-poster"><span>🎞️</span><small>No poster</small></div>
+            }
+            <span class="badge">{{ movie.type }}</span>
+            <button
+              type="button"
+              class="fav"
+              [class.on]="favorites.isFavorite(movie.id)"
+              [attr.aria-pressed]="favorites.isFavorite(movie.id)"
+              [attr.aria-label]="(favorites.isFavorite(movie.id) ? 'Remove from' : 'Add to') + ' favorites'"
+              (click)="toggleFavorite(movie, $event)"
+              (keydown.enter)="$event.stopPropagation()"
+            >
+              {{ favorites.isFavorite(movie.id) ? '♥' : '♡' }}
+            </button>
+            @if (movie.cast) {
+              <div class="overlay"><p>{{ movie.cast }}</p></div>
+            }
+          </div>
+          <div class="meta">
+            <h3 [title]="movie.title">{{ movie.title }}</h3>
+            <span class="year">{{ movie.yearLabel }}</span>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</main>
+
+<footer class="footer">
+  <p>
+    Search and posters from <a href="https://www.imdb.com" target="_blank" rel="noopener">IMDb</a> · summaries from
+    <a href="https://www.wikipedia.org" target="_blank" rel="noopener">Wikipedia</a>. No account or API key required.
+    Not affiliated with IMDb or Wikipedia.
+  </p>
+</footer>
+
+<!-- ============ Details modal ============ -->
+@if (selected; as m) {
+  <div class="backdrop" (click)="closeDetails()">
+    <div #modal class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1" (click)="$event.stopPropagation()" (keydown.tab)="trapFocus($event)" (keydown.shift.tab)="trapFocus($event)">
+      <div class="modal-ambient" aria-hidden="true"><div [style.background-image]="m.poster ? 'url(' + m.poster + ')' : null"></div></div>
+
+      <button type="button" class="modal-close" (click)="closeDetails()" aria-label="Close details">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+
+      <div class="modal-body">
+        <div class="modal-poster">
+          @if (m.poster) {
+            <img [src]="movieService.largePoster(m.poster)" [alt]="m.title + ' poster'" referrerpolicy="no-referrer" (error)="m.poster = null" />
+          } @else {
+            <div class="no-poster"><span>🎞️</span><small>No poster</small></div>
+          }
+        </div>
+
+        <div class="modal-info">
+          <h2 id="modal-title">{{ m.title }}</h2>
+
+          <div class="facts">
+            <span>{{ m.yearLabel }}</span>
+            <span class="chip">{{ m.type }}</span>
+          </div>
+
+          <div class="actions">
+            <button type="button" [class]="favorites.isFavorite(m.id) ? 'btn-ghost on' : 'btn-primary'" (click)="toggleFavorite(m)">
+              <svg viewBox="0 0 24 24" width="18" height="18" [attr.fill]="favorites.isFavorite(m.id) ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.4a4.7 4.7 0 0 1 8.5 2.8c0 6.2-8.5 11.3-8.5 11.3Z"/></svg>
+              {{ favorites.isFavorite(m.id) ? 'In favorites' : 'Add to favorites' }}
+            </button>
+          </div>
+
+          <section class="overview">
+            <h3>Overview</h3>
+            @if (isDetailsLoading) {
+              <div class="overview-skeleton" aria-busy="true" aria-label="Loading overview"><span class="line"></span><span class="line"></span><span class="line"></span><span class="line short"></span></div>
+            } @else {
+              <p #overviewEl>{{ overviewText }}</p>
+              @if (isOverviewLong) {
+                <button type="button" class="read-more" [attr.aria-expanded]="overviewExpanded" (click)="overviewExpanded = !overviewExpanded; overviewEl.scrollTop = 0">{{ overviewExpanded ? 'Show less' : 'Read more' }}</button>
+              }
+            }
+          </section>
+
+          <dl class="details">
+            @if (m.cast) {
+              <div>
+                <dt>{{ castLabel }}</dt>
+                <dd>{{ m.cast }}</dd>
+              </div>
+            }
+            <div>
+              <dt>More info</dt>
+              <dd class="links">
+                <a [href]="movieService.imdbLinkFor(m)" target="_blank" rel="noopener">IMDb ↗</a>
+                @if (m.wikiUrl) {
+                  <a [href]="m.wikiUrl" target="_blank" rel="noopener">Wikipedia ↗</a>
+                }
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- ============ Toast ============ -->
+@if (toast) {
+  <div class="toast" role="status" aria-live="polite">{{ toast }}</div>
+}

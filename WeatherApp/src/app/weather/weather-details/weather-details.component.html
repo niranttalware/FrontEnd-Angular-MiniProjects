@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>{{ data.time | date:'EEEE, h:mm a' }}</h2>  <!--display day and time for selected weather -->
+
+<mat-dialog-content>            <!-- display weather details -->
+  <div class="summary">
+    <app-weather-icon [name]="data.condition.icon"></app-weather-icon>
+    <span class="temperature">{{ data.temperature | number:'1.0-0' }}°C</span>
+    <span>{{ data.condition.description }}</span>
+  </div>
+  <dl>
+    <div><dt>Feels like</dt><dd>{{ data.feelsLike | number:'1.0-0' }}°C</dd></div>
+    <div><dt>Low / high of the day</dt><dd>{{ data.minTemperature | number:'1.0-0' }}° / {{ data.maxTemperature | number:'1.0-0' }}°C</dd></div>
+    <div><dt>Chance of rain</dt><dd>{{ data.rainChance }}%</dd></div>
+    <div><dt>Humidity</dt><dd>{{ data.humidity }}%</dd></div>
+    <div><dt>Wind speed</dt><dd>{{ data.wind | number:'1.0-0' }} km/h</dd></div>
+    <div><dt>Pressure at sea level</dt><dd>{{ data.seaLevelPressure | number:'1.0-0' }} hPa</dd></div>
+    <div><dt>Pressure at ground level</dt><dd>{{ data.groundLevelPressure | number:'1.0-0' }} hPa</dd></div>
+  </dl>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Close</button>   <!-- button to close the dialog -->
+</mat-dialog-actions>

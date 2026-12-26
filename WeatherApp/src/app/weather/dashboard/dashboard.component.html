@@ -1,0 +1,82 @@
+<main class="page" [ngClass]="weatherData?.current?.theme ?? 'cloudy'">
+  <div class="content">
+    <header>
+      <h1><img src="favicon.svg" alt="" width="36" height="36">Weather Forecast</h1>
+      <app-city-search (citySelected)="selectCity($event)"></app-city-search>
+    </header>
+
+    <div class="status" aria-live="polite">
+      <div class="card error" *ngIf="weatherDataService.error$ | async as error">
+        {{ error }} <button type="button" (click)="reload()">Try again</button>
+      </div>
+      <p *ngIf="weatherDataService.loading$ | async" [class.visually-hidden]="weatherData">Loading weather data...</p>
+    </div>
+
+    <div class="grid" [class.updating]="weatherDataService.loading$ | async">
+      <!-- Current weather -->
+      <section class="card now" *ngIf="weatherData as data" aria-label="Current weather">
+        <div>
+          <h2><span class="material-icons" aria-hidden="true">location_on</span>{{ data.city.name }}</h2>
+          <p class="muted">{{ data.city.region }}</p>
+          <p class="muted">{{ data.current.time | date:'EEEE, d MMMM, h:mm a' }}</p>
+        </div>
+        <div class="reading">
+          <app-weather-icon [name]="data.current.condition.icon"></app-weather-icon>
+          <span class="temperature">{{ data.current.temperature | number:'1.0-0' }}°</span>
+          <p>{{ data.current.condition.description }}<br>
+            <span class="muted">Feels like {{ data.current.feelsLike | number:'1.0-0' }}°</span></p>
+        </div>
+        <dl *ngIf="data.days[0] as today">
+          <div><dt>Humidity</dt><dd>{{ data.current.humidity }}%</dd></div>
+          <div><dt>Wind</dt><dd>{{ data.current.wind | number:'1.0-0' }} km/h</dd></div>
+          <div><dt>Pressure</dt><dd>{{ data.current.pressure | number:'1.0-0' }} hPa</dd></div>
+          <div><dt>Rain chance</dt><dd>{{ today.rainChance }}%</dd></div>
+          <div><dt>High / Low</dt><dd>{{ today.max | number:'1.0-0' }}° / {{ today.min | number:'1.0-0' }}°</dd></div>
+          <div><dt>UV index</dt><dd>{{ today.uvIndex | number:'1.0-0' }}</dd></div>
+          <div><dt>Sunrise</dt><dd>{{ today.sunrise | date:'h:mm a' }}</dd></div>
+          <div><dt>Sunset</dt><dd>{{ today.sunset | date:'h:mm a' }}</dd></div>
+        </dl>
+      </section>
+
+      <!-- Other cities -->
+      <section class="card cities" aria-labelledby="cities-title">
+        <h2 id="cities-title">Popular cities</h2>
+        <div class="city-list">
+          <button type="button" *ngFor="let item of popularCities" (click)="selectCity(item.city)"
+            [attr.aria-pressed]="isSelectedCity(item.city)">
+            <span>{{ item.city.name }}</span>
+            <app-weather-icon *ngIf="item.condition" [name]="item.condition.icon"></app-weather-icon>
+            <strong>{{ item.temperature === undefined ? '–' : (item.temperature | number:'1.0-0') + '°' }}</strong>
+          </button>
+        </div>
+      </section>
+
+      <ng-container *ngIf="weatherData as data">
+        <!-- 5 days, click one to see its hours -->
+        <section class="days" aria-label="5 day forecast">
+          <button type="button" class="card" *ngFor="let day of data.days; let i = index" (click)="selectedDay = i"
+            [attr.aria-pressed]="selectedDay === i">
+            <span class="day">{{ i === 0 ? 'Today' : (day.date | date:'EEE, d MMM') }}</span>
+            <app-weather-icon [name]="day.condition.icon"></app-weather-icon>
+            <span class="muted">{{ day.condition.description }}</span>
+            <span><strong>{{ day.max | number:'1.0-0' }}°</strong> {{ day.min | number:'1.0-0' }}°</span>
+          </button>
+        </section>
+
+        <!-- Hours of the selected day, click one for the details -->
+        <section class="card hourly" aria-labelledby="hours-title">
+          <h2 id="hours-title">{{ selectedDay === 0 ? 'Next 24 hours' : (data.days[selectedDay].date | date:'EEEE, d MMMM') }}</h2>
+          <div class="hours">
+            <button type="button" *ngFor="let hour of hours" (click)="openDialog(hour)" aria-haspopup="dialog">
+              <span>{{ hour.time | date:'h a' }}</span>
+              <app-weather-icon [name]="hour.condition.icon"></app-weather-icon>
+              <span class="visually-hidden">{{ hour.condition.description }}</span>
+              <strong>{{ hour.temperature | number:'1.0-0' }}°</strong>
+              <span class="muted">{{ hour.rainChance }}% rain</span>
+            </button>
+          </div>
+        </section>
+      </ng-container>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,30 @@
+:root {
+  --card: rgba(6, 18, 38, 0.3);
+  --card-hover: rgba(6, 18, 38, 0.5);
+  --accent: #ffc83d;
+  --popup: #16243f;
+  color-scheme: dark;
+}
+
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; background: #2a4058; }
+
+/* Only read by screen readers */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Material popups are added outside the components, so they are styled here */
+.mat-mdc-autocomplete-panel.city-panel { background: var(--popup); border-radius: 14px; margin-top: 6px; }
+.city-panel .mat-mdc-option { color: #fff; }
+.city-panel small { margin-left: 6px; color: #b9c6da; }
+
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-color: var(--popup);
+  --mdc-dialog-subhead-color: #fff;
+  --mdc-text-button-label-text-color: var(--accent);
+}
