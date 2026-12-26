@@ -1,27 +1,69 @@
-# WeatherApp
+# Weather Forecast
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.9.
+A responsive weather dashboard built with **Angular 18**. Search for any city and see its current weather, the next 24 hours and a 5-day forecast on one screen. It uses the free [Open-Meteo](https://open-meteo.com/) API, so there is **no API key and no sign-up**.
 
-## Development server
+![Weather Forecast dashboard showing New York](docs/screenshot.jpg)
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+## Features
 
-## Code scaffolding
+- **City search** with suggestions as you type, showing the state and country
+- **Current weather:** temperature, feels like, humidity, wind, pressure, chance of rain, high and low, UV index, sunrise and sunset
+- **5-day forecast:** select a day to see its weather in 3-hour steps, and select an hour for more details
+- **Popular cities:** live temperatures for 8 cities, one click to switch
+- **Changing background** for clear, cloudy, rainy and night conditions
+- **Remembers the last city** you viewed
+- **Error message with retry** when the weather can't be loaded
+- **Responsive layout** for phones, tablets and laptops
 
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
+## Getting started
 
-## Build
+You need [Node.js](https://nodejs.org/) 18.19.1 or later in version 18, 20.11.1 or later in version 20, or version 22 and up.
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+```bash
+git clone https://github.com/niranttalware/FrontEnd-Angular-MiniProjects.git
+cd FrontEnd-Angular-MiniProjects/WeatherApp
+npm install
+npm start
+```
 
-## Running unit tests
+Then open the address shown in the terminal, usually http://localhost:4200.
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+## Commands
 
-## Running end-to-end tests
+| Command | What it does |
+|---|---|
+| `npm start` | Runs the app locally and reloads on changes |
+| `npm run build` | Creates a production build in `dist/weather-app` |
+| `npm run serve:ssr:Weather_App` | Serves the production build at http://localhost:4000 (run the build first) |
+| `npm test` | Runs the unit tests in Chrome |
 
-Run `ng e2e` to execute the end-to-end tests via a platform of your choice. To use this command, you need to first add a package that implements end-to-end testing capabilities.
+## Tech stack
 
-## Further help
+Angular 18, TypeScript, RxJS, Angular Material (search suggestions and dialog), Angular SSR, plain CSS, Jasmine and Karma.
 
-To get more help on the Angular CLI use `ng help` or go check out the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+## Project structure
+
+```
+src/app/
+├── Services/
+│   ├── weather-data.service.ts    API calls, data conversion, selected city
+│   └── weather.models.ts          Types for cities and forecasts
+└── weather/
+    ├── dashboard/                 Main page
+    ├── city-search/               Search box with suggestions
+    ├── weather-details/           Details dialog for one hour
+    └── weather-icon/              SVG weather icons
+```
+
+## Change the popular cities
+
+Edit `POPULAR_CITIES` at the top of `src/app/Services/weather-data.service.ts`. The first city in the list opens by default.
+
+## Good to know
+
+- `package.json` overrides the `lmdb` version. The one Angular 18 installs doesn't work on Node 24, which leaves Angular's build cache empty and makes every build slow.
+- The weather is loaded in the browser, not during the build, so a built page never contains an old forecast.
+
+## Credits
+
+Weather and city data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The free API is for non-commercial use.

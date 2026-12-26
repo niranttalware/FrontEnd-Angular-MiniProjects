@@ -1,75 +1,69 @@
-# CineScope – Movie Search App
+# CineScope: Movie Search App
 
-A responsive movie search app built with **Angular 19**. It needs **no API key and no sign-up**: search and posters come from IMDb's public suggestion endpoint, and plot summaries come from the Wikipedia REST API.
+A responsive app for finding movies and TV series, built with **Angular 19**. Search any title, read what it is about and save your favorites. It uses public data sources, so there is **no API key and no sign-up**.
 
-**Features:** search-as-you-type, popular picks on load, details dialog (cast, plot summary, IMDb link), favorites saved in `localStorage`, loading skeletons, and SSR-safe code.
+![CineScope home page with trending movies](docs/home.jpg)
 
-## Run it
+## Features
+
+- **Search as you type** for movies, TV movies, series and mini-series
+- **Trending now:** 24 titles from Apple's US Top Movies chart
+- **Details dialog** with poster, cast, plot summary and links to IMDb and Wikipedia
+- **Favorites** saved in the browser, so they are still there after a reload
+- **Automatic fallbacks** when a data source is unavailable
+- **Loading, empty and error states** with clear messages
+- **Keyboard support:** open a title with Enter, close it with Escape
+- **Responsive layout** for desktop and phones
+
+![Details dialog for Inception](docs/details.png)
+
+## Getting started
+
+You need [Node.js](https://nodejs.org/) 18.19.1 or later in version 18, 20.11.1 or later in version 20, or version 22 and up.
 
 ```bash
+git clone https://github.com/niranttalware/FrontEnd-Angular-MiniProjects.git
+cd FrontEnd-Angular-MiniProjects/CineScope-MovieSearchApp
 npm install
-npm start   # then open http://localhost:4200
+npm start
 ```
 
-> The IMDb suggestion endpoint is public but unofficial, so it has no uptime guarantee and returns at most ~8 results per search (no paging). If you ever need guaranteed stability, TMDB (free key) is the supported alternative.
+Then open the address shown in the terminal, usually http://localhost:4200.
 
----
+## Commands
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.2.0.
+| Command | What it does |
+|---|---|
+| `npm start` | Runs the app locally and reloads on changes |
+| `npm run build` | Creates a production build in `dist/movie-search-app` |
+| `npm run serve:ssr:Movie_Search_App` | Serves the production build at http://localhost:4000 (run the build first) |
+| `npm test` | Runs the unit tests in Chrome |
 
-## Development server
+## Where the data comes from
 
-To start a local development server, run:
+| Source | Used for | If it is unavailable |
+|---|---|---|
+| IMDb suggestions | Search, posters, year and cast | Search uses Wikipedia instead |
+| Wikipedia | Plot summaries and backup search | The chart's description is shown if there is one, otherwise a link to IMDb |
+| Apple Top Movies chart | Trending list | A fixed list of well-known films is shown |
 
-```bash
-ng serve
+The IMDb suggestion endpoint is public but unofficial. It returns only a few results per search and could change at any time. For guaranteed availability, the app would need an official API such as [TMDB](https://developer.themoviedb.org/), which requires a free key.
+
+## Tech stack
+
+Angular 19, TypeScript, RxJS, Angular Signals, Angular SSR, plain CSS, Jasmine and Karma.
+
+## Project structure
+
+```
+src/app/
+├── models/movie.model.ts            Movie and details types
+├── movie-search/                    Page, search, grid and details dialog
+└── services/
+    ├── movie.service.ts             Data sources and fallbacks
+    └── favorites.service.ts         Favorites saved in localStorage
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+## Credits
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
-This is movie search application in angular to search the various movie names from the API
+Search data and posters come from IMDb, summaries from [Wikipedia](https://www.wikipedia.org/) and the trending chart from Apple. This is a personal learning project and is not affiliated with any of them.
